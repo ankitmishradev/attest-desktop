@@ -54,7 +54,7 @@ The `docs/` folder holds the V1 design set. Start with the overview.
 
 ### Prerequisites
 
-- Node.js 22 or newer
+- Node.js 25 or newer. CI and releases use Node 26 (LTS), pinned in `.nvmrc`, so Node 26 is recommended.
 - npm
 - Git
 
