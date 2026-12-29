@@ -1,0 +1,17 @@
+{
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"editor.formatOnSave": true,
+	"editor.insertSpaces": false,
+	"editor.tabSize": 4,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit"
+	},
+	"files.eol": "\n",
+	"files.insertFinalNewline": true,
+	"eslint.useFlatConfig": true,
+	"typescript.tsdk": "node_modules/typescript/lib",
+	"typescript.preferences.importModuleSpecifier": "non-relative",
+	"[markdown]": { "editor.insertSpaces": true, "editor.tabSize": 2 },
+	"[yaml]": { "editor.insertSpaces": true, "editor.tabSize": 2 },
+	"[json]": { "editor.insertSpaces": true, "editor.tabSize": 2 }
+}

@@ -1,0 +1,44 @@
+name: Desktop CI
+
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/ci-desktop.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci --ignore-scripts
+
+      - name: Typecheck, lint and format
+        run: npm run check
+
+      - name: Build
+        run: npx vite build
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
