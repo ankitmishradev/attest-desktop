@@ -7,7 +7,7 @@
 | ------- | ----------------------------------------------------------------------- |
 | Roadmap | Phase 0: Renderer stack (MUI and theme, React Router, folder structure) |
 | Branch  | `feature/react-core-setup`                                              |
-| Status  | Not started                                                             |
+| Status  | In progress: scaffold added, wiring pending                             |
 | Started | 2026-12-29                                                              |
 
 ## Goal
@@ -32,13 +32,18 @@ Give the renderer a real application skeleton (theme, routing, providers, error 
 
 ## Tasks
 
-- [ ] Add MUI, Emotion and a base theme (light and dark)
-- [ ] Add React Router and a route table with a placeholder home and not-found route
+- [x] Add MUI, Emotion and React Router dependencies
+- [x] Add theme source (palette, variables, helpers, light and dark)
+- [x] Add core components, icons, `useForm`, `useClipboard` and config modules (scaffold)
+- [ ] Clean up the scaffold: Prettier line endings, 4 type errors, `validators.ts` lint, `src/routes` imports
+- [ ] Wire the theme with `ThemeProvider` and a light/dark switch
+- [ ] Add a hash router with a placeholder home and not-found route
 - [ ] Create `src/app/` with `App.tsx`, `providers.tsx`, `router.tsx` and `error-boundary.tsx`
-- [ ] Create `src/features/`, `src/components/`, `src/hooks/`, `src/theme/`, `src/utils/`
+- [ ] Create `src/features/` and `src/utils/` (`components`, `hooks`, `theme` exist)
 - [ ] Build the app shell layout (header, content area)
 - [ ] Show app and platform info through `window.api` to prove the IPC path from the UI
 - [ ] Confirm the CSP allows MUI styles without `unsafe-inline`
+- [ ] Add `.env.example` and gitignore `.env`
 - [ ] Update the README structure section
 
 ## Design notes
@@ -48,10 +53,10 @@ Give the renderer a real application skeleton (theme, routing, providers, error 
 
 ## Open questions
 
-- [ ] **Q1:** Which router type fits the `app://` protocol?
+- [x] **Q1:** Which router type fits the `app://` protocol?
   - Options: `HashRouter`, `BrowserRouter` with a protocol fallback to `index.html`
   - Recommendation: `HashRouter` unless the protocol handler already serves `index.html` for unknown paths
-  - Answer: _pending_
+  - Answer: `createHashRouter`. Reload works without a protocol fallback. Pending your final confirmation.
 - [ ] **Q2:** How does MUI inject styles under the strict CSP?
   - Options: Emotion with a CSP nonce, static CSS extraction, allow `unsafe-inline` for styles
   - Recommendation: nonce through the protocol handler, because `unsafe-inline` was removed on purpose
@@ -66,8 +71,13 @@ Give the renderer a real application skeleton (theme, routing, providers, error 
 
 ## Decisions
 
-| Date | Decision | Reason |
-| ---- | -------- | ------ |
+| Date       | Decision                                                                                       | Reason                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 2026-12-29 | Form defaults are field-level (`initialValue` on `FieldConfig`); no hook-level `initialValues` | Matches the original intent; one source of truth                 |
+| 2026-12-29 | Hash router for in-app navigation                                                              | No server to answer deep links on reload                         |
+| 2026-12-29 | Main process owns tokens and backend API calls                                                 | Keeps tokens out of the renderer; CSP stays `connect-src 'self'` |
+| 2026-12-29 | Sign-in through the system browser (OAuth Authorization Code with PKCE)                        | App never sees passwords (Phase 2)                               |
+| 2026-12-29 | RBAC enforced in the main process and backend; renderer guards are UX only                     | Renderer code can be bypassed                                    |
 
 ## Testing and done criteria
 

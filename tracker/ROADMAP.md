@@ -6,7 +6,7 @@ Master checklist for the whole product, from foundation to release. Phases follo
 - The task being worked on right now lives in [CURRENT.md](./CURRENT.md). When it is finished, tick the items here, then reset it from [TEMPLATE.md](./TEMPLATE.md).
 - Add new work under the phase it belongs to. Do not create a second list.
 
-**Now:** Phase 0, remaining renderer and test foundation.
+**Now:** Phase 0, wiring the renderer scaffold (theme, router, app shell) and then the test foundation.
 
 ## Overview
 
@@ -52,9 +52,23 @@ Master checklist for the whole product, from foundation to release. Phases follo
 
 ### Renderer stack
 
-- [ ] MUI and theme setup
-- [ ] React Router
+- [x] MUI, Emotion and React Router dependencies installed
+- [x] MUI theme source (palette, variables, custom theme helpers, type augmentation)
+- [ ] Theme wired into the app (`ThemeProvider`, light and dark switching)
+- [ ] React Router set up (`createHashRouter`, layout route, not-found route)
 - [ ] Renderer folder structure (app shell, providers, error boundary)
+
+### Renderer building blocks (scaffold)
+
+- [x] Core component library in `src/components/core` (buttons, inputs, list, misc, typography)
+- [x] Icon set in `src/components/icons`
+- [x] Form hook `useForm` with field-level `initialValue` and validators
+- [x] `useClipboard` hook
+- [x] Typed environment config (`envConfigs`, `ImportMetaEnv` declarations)
+- [x] Config modules in `src/config`
+- [ ] Fix remaining lint and type errors in the scaffold (line endings, `validators.ts` `no-base-to-string`, `Chip.tsx`, `Dropdown.tsx`)
+- [ ] Fix `@/pages` and `@/access/*` imports in `src/routes` (aliases are `@/src/*`)
+- [ ] Add `.env.example` for `VITE_SERVER_URI` and `VITE_SERVER_VERSION`
 
 ### Testing foundation
 
@@ -116,6 +130,8 @@ Contracts for the remaining channel groups (`auth`, `workspace`, `files`, `index
 - [ ] Deep-link and callback handling
 - [ ] Access token lifecycle, refresh, expiry and logout
 - [ ] Tokens kept out of localStorage, SQLite, persisted state and logs
+- [ ] Main process owns tokens and backend API calls; renderer gets only a safe profile (name, role, permissions)
+- [ ] RBAC: renderer route guards for UX only, permission checks in main-process IPC handlers and the backend
 - [ ] Authentication guard around IPC
 - [ ] UI: login, callback progress, session expired, failure, logout
 - [ ] Tests: fresh login, restart restores session, refresh, refresh failure, logout clears credentials
