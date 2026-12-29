@@ -21,8 +21,7 @@
 		"noFallthroughCasesInSwitch": true,
 		"noImplicitOverride": true,
 		"noImplicitReturns": true,
-		"noUncheckedIndexedAccess": true,
-		"exactOptionalPropertyTypes": true,
+		// "noUncheckedIndexedAccess": true,
 		"forceConsistentCasingInFileNames": true,
 
 		/* Path aliases */

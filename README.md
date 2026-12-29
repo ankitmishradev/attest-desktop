@@ -343,4 +343,7 @@ To report a security issue, contact the maintainers directly rather than opening
 
 ## Roadmap
 
-Open items are tracked in [TODO.md](./TODO.md).
+Progress is tracked in the [`tracker/`](./tracker) folder:
+
+- [ROADMAP.md](./tracker/ROADMAP.md): the full checklist from foundation to release. Finished items are ticked.
+- [CURRENT.md](./tracker/CURRENT.md): the task in progress, with scope, tasks and open questions. Reset it from [TEMPLATE.md](./tracker/TEMPLATE.md) when starting the next task.
