@@ -6,7 +6,7 @@
   "author": "Ankit Mishra",
   "type": "module",
   "scripts": {
-    "prepare": "cd .. && husky desktop/.husky",
+    "prepare": "husky",
     "dev": "vite",
     "clean": "rimraf dist release",
     "typecheck": "tsc --noEmit",

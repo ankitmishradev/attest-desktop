@@ -65,7 +65,7 @@ Create the development foundation once so subsequent phases don't repeatedly cha
 Establish a single npm package with enforced layer boundaries:
 
 ```text
-desktop/
+root/
 ├── src/         # renderer
 ├── electron/    # main and preload
 ├── shared/      # contracts, errors, logger

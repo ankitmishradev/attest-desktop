@@ -23,9 +23,6 @@ jobs:
             script: package:mac
           - os: ubuntu-latest
             script: package:linux
-    defaults:
-      run:
-        working-directory: desktop
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +30,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - run: npm ci
 
@@ -48,7 +45,7 @@ jobs:
         with:
           name: desktop-${{ matrix.os }}
           path: |
-            desktop/release/**/*Setup.exe
-            desktop/release/**/*Installer.dmg
-            desktop/release/**/*.AppImage
+            release/**/*Setup.exe
+            release/**/*Installer.dmg
+            release/**/*.AppImage
           if-no-files-found: error

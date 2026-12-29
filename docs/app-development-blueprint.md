@@ -162,7 +162,7 @@ The reverse direction is prohibited. Infrastructure code must not import rendere
 | Bundling                 | Vite                              |
 | Packaging                | electron-builder                  |
 | Package manager          | npm                               |
-| Repository layout        | Single package (`desktop/`)       |
+| Repository layout        | Single package (repository root)  |
 | Runtime schemas          | Zod                               |
 | Async renderer data      | TanStack Query                    |
 | Renderer UI state        | Redux Toolkit                     |
@@ -221,110 +221,108 @@ npm install -D @types/node @types/react @types/react-dom @types/better-sqlite3
 
 ## 6. Complete Repository Structure
 
-> **Current state:** the repository is a single npm package (`desktop/`) with three layers: `src/` (renderer), `electron/` (main and preload) and `shared/` (contracts, errors, logger). ESLint enforces the boundaries between them. The tree below is the target layout for the full V1 scope. Its `packages/*` split is adopted only when a domain gains its own tests or a second runtime needs it (section 7.1). Monorepo tooling (pnpm workspaces, Turborepo) is not used. See the README for the implemented structure.
+> **Current state:** the repository is a single npm package (repository root) with three layers: `src/` (renderer), `electron/` (main and preload) and `shared/` (contracts, errors, logger). ESLint enforces the boundaries between them. The tree below is the target layout for the full V1 scope. Its `packages/*` split is adopted only when a domain gains its own tests or a second runtime needs it (section 7.1). Monorepo tooling (pnpm workspaces, Turborepo) is not used. See the README for the implemented structure.
 
 ```text
-ai-test-gen/
+root/
 |
-+-- apps/
-|   +-- desktop/
-|       +-- src/
-|       |   +-- main/
-|       |   |   +-- bootstrap/
-|       |   |   |   +-- create-application.ts
-|       |   |   |   +-- register-protocols.ts
-|       |   |   |   +-- register-services.ts
-|       |   |   |   +-- shutdown.ts
-|       |   |   +-- windows/
-|       |   |   |   +-- create-main-window.ts
-|       |   |   |   +-- window-registry.ts
-|       |   |   |   +-- navigation-policy.ts
-|       |   |   +-- ipc/
-|       |   |   |   +-- register-ipc-handlers.ts
-|       |   |   |   +-- validate-ipc-sender.ts
-|       |   |   |   +-- controllers/
-|       |   |   |       +-- auth.controller.ts
-|       |   |   |       +-- workspace.controller.ts
-|       |   |   |       +-- files.controller.ts
-|       |   |   |       +-- index.controller.ts
-|       |   |   |       +-- search.controller.ts
-|       |   |   |       +-- requests.controller.ts
-|       |   |   |       +-- agents.controller.ts
-|       |   |   |       +-- changes.controller.ts
-|       |   |   |       +-- history.controller.ts
-|       |   |   |       +-- settings.controller.ts
-|       |   |   |       +-- integrations.controller.ts
-|       |   |   |       +-- diagnostics.controller.ts
-|       |   |   |       +-- updates.controller.ts
-|       |   |   +-- lifecycle/
-|       |   |   |   +-- application-events.ts
-|       |   |   |   +-- single-instance.ts
-|       |   |   +-- security/
-|       |   |   |   +-- content-security-policy.ts
-|       |   |   |   +-- electron-fuses.ts
-|       |   |   |   +-- external-navigation.ts
-|       |   |   |   +-- deep-link-validator.ts
-|       |   |   +-- services/
-|       |   |       +-- service-container.ts
-|       |   |       +-- operation-context.ts
-|       |   |
-|       |   +-- preload/
-|       |   |   +-- index.ts
-|       |   |   +-- desktop-api.ts
-|       |   |   +-- subscriptions.ts
-|       |   |
-|       |   +-- renderer/
-|       |   |   +-- app/
-|       |   |   |   +-- App.tsx
-|       |   |   |   +-- router.tsx
-|       |   |   |   +-- query-client.ts
-|       |   |   |   +-- providers.tsx
-|       |   |   |   +-- error-boundary.tsx
-|       |   |   +-- features/
-|       |   |   |   +-- authentication/
-|       |   |   |   +-- project/
-|       |   |   |   +-- explorer/
-|       |   |   |   +-- editor/
-|       |   |   |   +-- search/
-|       |   |   |   +-- requests/
-|       |   |   |   +-- chat/
-|       |   |   |   +-- changes/
-|       |   |   |   +-- history/
-|       |   |   |   +-- integrations/
-|       |   |   |   +-- profile/
-|       |   |   |   +-- settings/
-|       |   |   +-- components/
-|       |   |   |   +-- app-shell/
-|       |   |   |   +-- feedback/
-|       |   |   |   +-- dialogs/
-|       |   |   |   +-- layout/
-|       |   |   +-- hooks/
-|       |   |   +-- stores/
-|       |   |   +-- theme/
-|       |   |   +-- utils/
-|       |   |   +-- types/
-|       |   |
-|       |   +-- workers/
-|       |       +-- protocol/
-|       |       |   +-- worker-message.ts
-|       |       |   +-- worker-errors.ts
-|       |       +-- scanner/
-|       |       |   +-- scanner.worker.ts
-|       |       +-- parser/
-|       |       |   +-- parser.worker.ts
-|       |       +-- indexer/
-|       |       |   +-- index-writer.worker.ts
-|       |       +-- context/
-|       |           +-- context.worker.ts
-|       |
-|       +-- resources/
-|       |   +-- icons/
-|       |   +-- entitlements/
-|       |   +-- certificates/
-|       +-- forge.config.ts
-|       +-- vite.main.config.ts
-|       +-- vite.preload.config.ts
-|       +-- vite.renderer.config.ts
++-- src/
+|   +-- main/
+|   |   +-- bootstrap/
+|   |   |   +-- create-application.ts
+|   |   |   +-- register-protocols.ts
+|   |   |   +-- register-services.ts
+|   |   |   +-- shutdown.ts
+|   |   +-- windows/
+|   |   |   +-- create-main-window.ts
+|   |   |   +-- window-registry.ts
+|   |   |   +-- navigation-policy.ts
+|   |   +-- ipc/
+|   |   |   +-- register-ipc-handlers.ts
+|   |   |   +-- validate-ipc-sender.ts
+|   |   |   +-- controllers/
+|   |   |       +-- auth.controller.ts
+|   |   |       +-- workspace.controller.ts
+|   |   |       +-- files.controller.ts
+|   |   |       +-- index.controller.ts
+|   |   |       +-- search.controller.ts
+|   |   |       +-- requests.controller.ts
+|   |   |       +-- agents.controller.ts
+|   |   |       +-- changes.controller.ts
+|   |   |       +-- history.controller.ts
+|   |   |       +-- settings.controller.ts
+|   |   |       +-- integrations.controller.ts
+|   |   |       +-- diagnostics.controller.ts
+|   |   |       +-- updates.controller.ts
+|   |   +-- lifecycle/
+|   |   |   +-- application-events.ts
+|   |   |   +-- single-instance.ts
+|   |   +-- security/
+|   |   |   +-- content-security-policy.ts
+|   |   |   +-- electron-fuses.ts
+|   |   |   +-- external-navigation.ts
+|   |   |   +-- deep-link-validator.ts
+|   |   +-- services/
+|   |       +-- service-container.ts
+|   |       +-- operation-context.ts
+|   |
+|   +-- preload/
+|   |   +-- index.ts
+|   |   +-- desktop-api.ts
+|   |   +-- subscriptions.ts
+|   |
+|   +-- renderer/
+|   |   +-- app/
+|   |   |   +-- App.tsx
+|   |   |   +-- router.tsx
+|   |   |   +-- query-client.ts
+|   |   |   +-- providers.tsx
+|   |   |   +-- error-boundary.tsx
+|   |   +-- features/
+|   |   |   +-- authentication/
+|   |   |   +-- project/
+|   |   |   +-- explorer/
+|   |   |   +-- editor/
+|   |   |   +-- search/
+|   |   |   +-- requests/
+|   |   |   +-- chat/
+|   |   |   +-- changes/
+|   |   |   +-- history/
+|   |   |   +-- integrations/
+|   |   |   +-- profile/
+|   |   |   +-- settings/
+|   |   +-- components/
+|   |   |   +-- app-shell/
+|   |   |   +-- feedback/
+|   |   |   +-- dialogs/
+|   |   |   +-- layout/
+|   |   +-- hooks/
+|   |   +-- stores/
+|   |   +-- theme/
+|   |   +-- utils/
+|   |   +-- types/
+|   |
+|   +-- workers/
+|       +-- protocol/
+|       |   +-- worker-message.ts
+|       |   +-- worker-errors.ts
+|       +-- scanner/
+|       |   +-- scanner.worker.ts
+|       +-- parser/
+|       |   +-- parser.worker.ts
+|       +-- indexer/
+|       |   +-- index-writer.worker.ts
+|       +-- context/
+|           +-- context.worker.ts
+|
++-- resources/
+|   +-- icons/
+|   +-- entitlements/
+|   +-- certificates/
++-- forge.config.ts
++-- vite.main.config.ts
++-- vite.preload.config.ts
++-- vite.renderer.config.ts
 |
 +-- packages/
 |   +-- contracts/
@@ -489,7 +487,6 @@ ai-test-gen/
 +-- .github/
 |   +-- workflows/
 |   +-- CODEOWNERS
-|   +-- dependabot.yml
 |
 +-- package.json
 +-- tsconfig.json
@@ -2040,7 +2037,7 @@ Tag
 - committed lockfile
 - protected main/release branches
 - CODEOWNERS for security-sensitive areas
-- Renovate or Dependabot
+- regular dependency updates
 - CodeQL
 - secret scanning
 - dependency review

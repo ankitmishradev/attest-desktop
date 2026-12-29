@@ -1431,47 +1431,45 @@ updates:check
 ## 12. Recommended Codebase Structure
 
 ```text
-desktop-app/
-├── apps/
-│   └── desktop/
-│       ├── src/
-│       │   ├── main/
-│       │   │   ├── bootstrap/
-│       │   │   ├── windows/
-│       │   │   ├── ipc/
-│       │   │   ├── services/
-│       │   │   │   ├── workspace/
-│       │   │   │   ├── filesystem/
-│       │   │   │   ├── git/
-│       │   │   │   ├── agents/
-│       │   │   │   ├── indexing/
-│       │   │   │   ├── changes/
-│       │   │   │   ├── integrations/
-│       │   │   │   ├── credentials/
-│       │   │   │   ├── settings/
-│       │   │   │   ├── history/
-│       │   │   │   ├── diagnostics/
-│       │   │   │   └── updates/
-│       │   │   └── workers/
-│       │   ├── preload/
-│       │   └── renderer/
-│       │       ├── app/
-│       │       ├── features/
-│       │       │   ├── project/
-│       │       │   ├── explorer/
-│       │       │   ├── editor/
-│       │       │   ├── search/
-│       │       │   ├── chat/
-│       │       │   ├── changes/
-│       │       │   ├── history/
-│       │       │   ├── integrations/
-│       │       │   ├── profile/
-│       │       │   └── settings/
-│       │       ├── components/
-│       │       ├── hooks/
-│       │       ├── theme/
-│       │       └── utils/
-│       └── resources/
+root/
+├── src/
+│   ├── main/
+│   │   ├── bootstrap/
+│   │   ├── windows/
+│   │   ├── ipc/
+│   │   ├── services/
+│   │   │   ├── workspace/
+│   │   │   ├── filesystem/
+│   │   │   ├── git/
+│   │   │   ├── agents/
+│   │   │   ├── indexing/
+│   │   │   ├── changes/
+│   │   │   ├── integrations/
+│   │   │   ├── credentials/
+│   │   │   ├── settings/
+│   │   │   ├── history/
+│   │   │   ├── diagnostics/
+│   │   │   └── updates/
+│   │   └── workers/
+│   ├── preload/
+│   └── renderer/
+│       ├── app/
+│       ├── features/
+│       │   ├── project/
+│       │   ├── explorer/
+│       │   ├── editor/
+│       │   ├── search/
+│       │   ├── chat/
+│       │   ├── changes/
+│       │   ├── history/
+│       │   ├── integrations/
+│       │   ├── profile/
+│       │   └── settings/
+│       ├── components/
+│       ├── hooks/
+│       ├── theme/
+│       └── utils/
+├── resources/
 ├── packages/
 │   ├── contracts/
 │   ├── agent-core/
