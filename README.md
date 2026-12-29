@@ -17,6 +17,7 @@ Technically it is an Electron app with a React renderer, built with Vite and Typ
 - [Adding an IPC feature](#adding-an-ipc-feature)
 - [Coding style](#coding-style)
 - [Branching strategy](#branching-strategy)
+- [Git tag strategy](#git-tag-strategy)
 - [Commit messages](#commit-messages)
 - [Pull requests](#pull-requests)
 - [Engineering rules](#engineering-rules)
@@ -36,8 +37,6 @@ The `docs/` folder holds the V1 design set. Start with the overview.
 | [Development blueprint](./docs/app-development-blueprint.md) | Target engineering standards, security, testing, CI |
 | [Development timelines](./docs/app-development-timelines.md) | Delivery phases                                     |
 | [Management overview](./docs/app-management-overview.md)     | Management summary                                  |
-
-The blueprint describes the target design. This README describes what is implemented today. Where they differ, for example the blueprint's `@desktop/*` aliases and its use of commitlint, follow this README until the team decides otherwise.
 
 ## Tech stack
 
@@ -61,10 +60,9 @@ The blueprint describes the target design. This README describes what is impleme
 
 ### Install
 
-All commands run from the `desktop` folder. The git root is one level above it.
+All commands run from the repository root.
 
 ```powershell
-cd desktop
 npm install
 ```
 
@@ -114,7 +112,7 @@ npm run check
 ## Project structure
 
 ```text
-desktop/
+root/
 ├── src/               Renderer (React). No access to Electron or Node.
 ├── electron/          Main process
 │   ├── bridge/        Preload bridge: exposes the typed API as window.api
@@ -231,7 +229,25 @@ We use short-lived branches off `main`. This is a proposal, so change it if the 
 | `chore/`    | Tooling, dependencies, CI             | `chore/update-electron`    |
 | `hotfix/`   | Urgent fix for a release              | `hotfix/csp-regression`    |
 
-Releases are tagged from `main` with `desktop-vX.Y.Z`, which triggers the release workflow.
+### Git tag strategy
+
+Use Semantic Versioning (`MAJOR.MINOR.PATCH`) for desktop releases. Create an
+annotated tag from the released commit on `main` using the
+`desktop-vX.Y.Z` format:
+
+```powershell
+git switch main
+git pull --ff-only
+git tag -a desktop-v1.0.0 -m "Release desktop-v1.0.0"
+git push origin desktop-v1.0.0
+```
+
+- Increment `MAJOR` for incompatible product or contract changes.
+- Increment `MINOR` for backward-compatible functionality.
+- Increment `PATCH` for backward-compatible fixes and maintenance.
+- Tag only commits that have passed CI and are ready for release.
+- Do not move or reuse a published tag; create a new patch version instead.
+- Tags matching `desktop-v*` trigger the desktop release workflow.
 
 ## Commit messages
 
@@ -286,7 +302,7 @@ A feature is done when it type-checks and lints cleanly, handles error and cance
 
 ## Git hooks and CI
 
-Hooks are installed by `npm install` through Husky, and run from the `desktop` folder:
+Hooks are installed by `npm install` through Husky, and run from the repository root:
 
 | Hook         | Runs                                                    |
 | ------------ | ------------------------------------------------------- |
@@ -295,7 +311,7 @@ Hooks are installed by `npm install` through Husky, and run from the `desktop` f
 
 Rules for `lint-staged` live in `lint-staged.config.mjs`. Hooks can be skipped locally with `--no-verify`, so CI is the real gate.
 
-CI (`.github/workflows/ci-desktop.yml`) runs `npm run check`, a build, and an audit of production dependencies. Dependabot opens weekly update pull requests.
+CI (`.github/workflows/ci-desktop.yml`) runs `npm run check`, a build, and an audit of production dependencies.
 
 If your editor shows formatting errors on every file, restart the ESLint server and make sure the Prettier extension is the default formatter (see `.vscode/extensions.json`).
 
@@ -312,7 +328,7 @@ Output goes to `release/<version>/`. Packaging applies Electron fuses (no `RunAs
 `electron-builder` signs the packaged app automatically when a certificate is provided, and skips signing otherwise.
 
 - Local: set `CSC_LINK` (path or base64 of the `.pfx` / `.p12`) and `CSC_KEY_PASSWORD` before running `npm run package:win` or `package:mac`.
-- CI: [release-desktop.yml](../.github/workflows/release-desktop.yml) reads these repository secrets: `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`, `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`.
+- CI: [release-desktop.yml](./.github/workflows/release-desktop.yml) reads these repository secrets: `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`, `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`.
 - macOS notarization is not configured yet.
 
 ## Security model
