@@ -1,0 +1,83 @@
+# Current task: Renderer core setup
+
+> Reset this file from [TEMPLATE.md](./TEMPLATE.md) when the task is finished.
+> Tick the finished items in [ROADMAP.md](./ROADMAP.md) first.
+
+|         |                                                                         |
+| ------- | ----------------------------------------------------------------------- |
+| Roadmap | Phase 0: Renderer stack (MUI and theme, React Router, folder structure) |
+| Branch  | `feature/react-core-setup`                                              |
+| Status  | Not started                                                             |
+| Started | 2026-12-29                                                              |
+
+## Goal
+
+Give the renderer a real application skeleton (theme, routing, providers, error handling, folder structure) so later phases add features instead of reworking the base.
+
+## Scope
+
+**In scope**
+
+- MUI and a theme
+- React Router with a placeholder route set
+- App shell: layout, providers and an error boundary
+- Renderer folder structure under `src/`
+
+**Out of scope**
+
+- Authentication UI (Phase 2)
+- File explorer and Monaco (Phase 3)
+- Vitest and React Testing Library (separate task, Phase 0 testing foundation)
+- Any new IPC channel
+
+## Tasks
+
+- [ ] Add MUI, Emotion and a base theme (light and dark)
+- [ ] Add React Router and a route table with a placeholder home and not-found route
+- [ ] Create `src/app/` with `App.tsx`, `providers.tsx`, `router.tsx` and `error-boundary.tsx`
+- [ ] Create `src/features/`, `src/components/`, `src/hooks/`, `src/theme/`, `src/utils/`
+- [ ] Build the app shell layout (header, content area)
+- [ ] Show app and platform info through `window.api` to prove the IPC path from the UI
+- [ ] Confirm the CSP allows MUI styles without `unsafe-inline`
+- [ ] Update the README structure section
+
+## Design notes
+
+- The renderer stays free of Electron and Node imports. It talks to the main process only through `window.api` (ESLint enforces this).
+- Keep `src/` aliases as `@/src/*`.
+
+## Open questions
+
+- [ ] **Q1:** Which router type fits the `app://` protocol?
+  - Options: `HashRouter`, `BrowserRouter` with a protocol fallback to `index.html`
+  - Recommendation: `HashRouter` unless the protocol handler already serves `index.html` for unknown paths
+  - Answer: _pending_
+- [ ] **Q2:** How does MUI inject styles under the strict CSP?
+  - Options: Emotion with a CSP nonce, static CSS extraction, allow `unsafe-inline` for styles
+  - Recommendation: nonce through the protocol handler, because `unsafe-inline` was removed on purpose
+  - Answer: _pending_
+- [ ] **Q3:** Which client state library?
+  - Options: Redux Toolkit, Zustand, React context only for now
+  - Recommendation: context only until a feature needs shared state; the blueprint names Redux Toolkit as the standard
+  - Answer: _pending_
+- [ ] **Q4:** Keep the target folder names from the blueprint (`app`, `features`, `components`, `hooks`, `theme`, `utils`)?
+  - Recommendation: yes, add `stores/` and `types/` only when needed
+  - Answer: _pending_
+
+## Decisions
+
+| Date | Decision | Reason |
+| ---- | -------- | ------ |
+
+## Testing and done criteria
+
+- [ ] `npm run check` passes
+- [ ] `npm run build` passes
+- [ ] App starts with `npm run dev` and renders the shell with no console or CSP errors
+- [ ] Unknown routes show the not-found page
+- [ ] A thrown render error shows the error boundary instead of a blank window
+
+## Notes and links
+
+- Roadmap: [Phase 0](./ROADMAP.md#phase-0-architecture-and-engineering-foundation)
+- Blueprint renderer layout: `docs/app-development-blueprint.md`, section 6
