@@ -1,4 +1,4 @@
-import type { features } from '../registries';
+import type { features } from '../registries/featureRegistry';
 import type { RootState, SliceName, Slices } from '../types';
 
 type Features = typeof features;

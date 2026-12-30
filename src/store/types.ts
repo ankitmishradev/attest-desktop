@@ -1,8 +1,8 @@
 import type { TypedStartListening } from '@reduxjs/toolkit';
 
-import type { AppThunkDispatch, ThunkMap } from './helpers';
-import type { slices } from './registries';
-import type { Services } from './services';
+import type { AppThunkDispatch, ThunkMap } from './helpers/types';
+import type { slices } from './registries/sliceRegistry';
+import type { Services } from './storeServices';
 import type { setupStore } from './store';
 
 /** All slices of the store, keyed by name (`{ layout: layoutSlice, ... }`). */

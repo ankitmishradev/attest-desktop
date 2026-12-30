@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
-import type { Services } from '../services';
+import type { Services } from '../storeServices';
 import type { RootState } from '../types';
 
 import type { AppThunkDispatch } from './types';

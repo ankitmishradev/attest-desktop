@@ -1,7 +1,7 @@
 import type { ThunkDispatch, UnknownAction } from '@reduxjs/toolkit';
 
 import type { RootState } from '../types';
-import type { Services } from '../services';
+import type { Services } from '../storeServices';
 
 /** A function like `loadLayout` that takes an argument and returns an async operation to run. */
 export type ThunkCreator = (

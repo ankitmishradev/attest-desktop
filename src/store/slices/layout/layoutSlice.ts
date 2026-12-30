@@ -1,10 +1,10 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
-import { AppConfig } from '@/src/config';
+import { config } from '@/src/config';
 
 import type { LayoutState, PaneName } from './types';
 
-const { pane: paneLimits } = AppConfig.measurements;
+const { pane: paneLimits } = config.measurements;
 
 const getInitialState = (): LayoutState => ({
 	left: { open: true, size: paneLimits.left.initial },

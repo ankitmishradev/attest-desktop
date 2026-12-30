@@ -1,4 +1,4 @@
-import { createAppThunk } from '../../helpers';
+import { createAppThunk } from '../../helpers/createAppThunk';
 
 import { hydrateLayout } from './layoutSlice';
 
