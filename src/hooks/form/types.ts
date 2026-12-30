@@ -94,13 +94,16 @@ export interface FieldBindings<T = unknown> extends FieldProps<T> {
 	setType: (type: FieldType) => void;
 	inputProps: {
 		label?: string;
-		type: FieldType;
+		type: Exclude<FieldType, 'textarea'>;
+		multiline: boolean;
 		labelIcon?: IconProps['icon'];
 		value: T;
 		placeholder?: string;
 		endIcon?: ReactNode;
 		onChange: FieldProps<T>['onChange'];
 		onBlur: FieldProps<T>['onBlur'];
+		/** When false, `TextField` shows the value as plain text instead of an input. */
+		editable: boolean;
 		disabled: boolean;
 		readOnly: boolean;
 		error: boolean;

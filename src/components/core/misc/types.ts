@@ -5,11 +5,11 @@ import type { SkeletonProps as MuiSkeletonProps } from '@mui/material';
 export interface PlaceholderProps {
 	isLoading?: boolean;
 	isError?: boolean;
-	/** Shown while `isLoading` is true. */
+	/** Shown while `isLoading` is true. Nothing is shown if omitted. */
 	loadingChildren?: ReactNode;
-	/** Shown when `isError` is true and not loading. */
+	/** Shown when `isError` is true and not loading. Nothing is shown if omitted. */
 	errorChildren?: ReactNode;
-	/** Shown in all other cases, including when the matching state has no children of its own. */
+	/** Shown when neither loading nor failed. */
 	children: ReactNode;
 }
 

@@ -2,8 +2,9 @@ import type { PlaceholderProps } from './types';
 
 /**
  * Chooses what to render for the loading, error and normal states of a section.
- * Loading wins over error. If the matching `loadingChildren` or `errorChildren`
- * is not given, the normal `children` are shown instead.
+ * Loading wins over error. Each state shows only its own content: with no
+ * `loadingChildren` or `errorChildren` given, that state renders nothing
+ * rather than showing `children` for data that is not ready or failed.
  *
  * @example
  * <Placeholder
@@ -22,7 +23,7 @@ export const Placeholder = ({
 	errorChildren,
 	children
 }: PlaceholderProps) => {
-	if (isLoading && loadingChildren) return loadingChildren;
-	if (isError && errorChildren) return errorChildren;
+	if (isLoading) return loadingChildren ?? null;
+	if (isError) return errorChildren ?? null;
 	return children;
 };

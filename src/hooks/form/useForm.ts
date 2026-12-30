@@ -64,6 +64,7 @@ export const useForm = <TValues extends FormValues>(
 	);
 
 	const previousDependencies = useRef<readonly unknown[] | null>(null);
+	const validationIds = useRef<Partial<Record<string, number>>>({});
 
 	useEffect(() => {
 		const previous = previousDependencies.current;
@@ -81,6 +82,7 @@ export const useForm = <TValues extends FormValues>(
 			return;
 		}
 
+		validationIds.current = {};
 		setValues(getInitialValues());
 
 		setErrors(createInitialErrors(fields));
@@ -118,15 +120,22 @@ export const useForm = <TValues extends FormValues>(
 		) => {
 			const field = getFieldConfig(fields, key);
 
+			const validationId = (validationIds.current[key] =
+				(validationIds.current[key] ?? 0) + 1);
+
 			const result = await validateField(
 				field,
 				nextValues[key],
 				nextValues
 			);
 
+			if (validationIds.current[key] !== validationId) {
+				return result.valid;
+			}
+
 			setErrors((prev) => ({
 				...prev,
-				[key]: result.valid ? '' : (result.error ?? '')
+				[key]: result.valid ? '' : (result.error ?? 'Invalid value.')
 			}));
 
 			if (markTouched) {
@@ -232,13 +241,15 @@ export const useForm = <TValues extends FormValues>(
 				onBlur,
 				inputProps: {
 					label: field.label,
-					type: fieldType,
+					type: fieldType === 'textarea' ? 'text' : fieldType,
+					multiline: fieldType === 'textarea',
 					labelIcon: field.labelIcon,
 					value: values[key],
 					placeholder: field.placeholder,
 					endIcon: field.endIcon,
 					onChange,
 					onBlur,
+					editable: fieldEditable,
 					disabled: inputDisabled,
 					readOnly: inputReadOnly,
 					error: hasError,
@@ -309,6 +320,7 @@ export const useForm = <TValues extends FormValues>(
 	}, [fields, values]);
 
 	const reset = useCallback(() => {
+		validationIds.current = {};
 		setValues(getInitialValues());
 
 		setTypes(

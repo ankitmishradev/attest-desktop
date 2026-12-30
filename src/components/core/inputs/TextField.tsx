@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
 	Box,
 	FormControl,
@@ -47,6 +48,8 @@ export const TextField = ({
 	...props
 }: TextFieldProps) => {
 	const theme = useTheme();
+	const generatedId = useId();
+	const inputId = props.id ?? generatedId;
 
 	const isInputDisabled = Boolean(props.disabled || !editable);
 	const isInputReadOnly = Boolean(props.readOnly || isInputDisabled);
@@ -134,6 +137,7 @@ export const TextField = ({
 						{label && (
 							<InputLabel
 								shrink
+								htmlFor={inputId}
 								sx={{
 									position: 'static',
 									transform: 'none',
@@ -164,6 +168,7 @@ export const TextField = ({
 				<OutlinedInput
 					size="small"
 					{...props}
+					id={inputId}
 					sx={[
 						inputSx,
 						...((Array.isArray(sx) ? sx : [sx]) as Extract<
