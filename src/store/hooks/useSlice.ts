@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { shallowEqual } from 'react-redux';
 
-import { features, slices } from '../registries';
+import { features } from '../registries/featureRegistry';
+import { slices } from '../registries/sliceRegistry';
 import type { Feature, SliceName, AppDispatch } from '../types';
 
 import type { Bundle, Fn, SliceApi, SlicesApi, SliceState } from './types';

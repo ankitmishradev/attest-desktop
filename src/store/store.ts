@@ -1,8 +1,8 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 
-import { features } from './registries';
+import { features } from './registries/featureRegistry';
 import { rootReducer } from './reducers';
-import { defaultServices, type Services } from './services';
+import { defaultServices, type Services } from './storeServices';
 import type { AppStartListening, Feature, RootState } from './types';
 
 /**

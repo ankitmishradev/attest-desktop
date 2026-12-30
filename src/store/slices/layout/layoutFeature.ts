@@ -1,4 +1,4 @@
-import { defineFeature } from '../../helpers/';
+import { defineFeature } from '../../helpers/defineFeature';
 
 import { registerLayoutListeners } from './layoutListeners';
 import { loadLayout } from './layoutThunks';
