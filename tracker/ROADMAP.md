@@ -64,11 +64,14 @@ Master checklist for the whole product, from foundation to release. Phases follo
 - [x] Icon set in `src/components/icons`
 - [x] Form hook `useForm` with field-level `initialValue` and validators
 - [x] `useClipboard` hook
-- [x] Typed environment config (`envConfigs`, `ImportMetaEnv` declarations)
-- [x] Config modules in `src/config`
-- [ ] Fix remaining lint and type errors in the scaffold (line endings, `validators.ts` `no-base-to-string`, `Chip.tsx`, `Dropdown.tsx`)
+- [x] Config modules in `src/config` (global, labels, measurements). Backend URLs and environment settings live in `electron/`, not the renderer.
+- [x] VS Code-style `AppShell` with resizable panes
+- [x] Redux Toolkit store with a layout slice, `useSlice` and `usePane`
+- [x] Typed desktop client (`src/services/desktop`) and TanStack Query hooks (`src/hooks/desktop`)
+- [x] ESLint layer, barrel and import-depth rules; `npm run check:cycles`
+- [ ] Fix remaining lint and type errors in the scaffold (line endings, `validators.ts` `no-base-to-string`)
 - [ ] Fix `@/pages` and `@/access/*` imports in `src/routes` (aliases are `@/src/*`)
-- [ ] Add `.env.example` for `VITE_SERVER_URI` and `VITE_SERVER_VERSION`
+- [ ] Add `.env.example` for main-process settings (backend URL and API version) when the backend client is built
 
 ### Testing foundation
 
