@@ -94,6 +94,15 @@ const getWaveStyles = (
 const mergeSx = (base: SxProps<Theme>, extra?: SxProps<Theme>) =>
 	[base, extra].flat() as SxProps<Theme>;
 
+/**
+ * Loading placeholder shape. Behaves like the MUI `Skeleton` but, by default,
+ * every skeleton on screen animates in step (one shared clock) so they pulse
+ * together instead of at random offsets. Set `sync={false}` for MUI's own
+ * independent animation.
+ *
+ * @example
+ * <Skeleton variant="text" width={160} />
+ */
 export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(
 	function Skeleton(
 		{ sync = true, syncDuration = 1400, animation = 'pulse', sx, ...props },

@@ -1,9 +1,21 @@
 import { Box } from '@mui/material';
 
-import { AppConfig } from '@/src/config';
+import { config } from '@/src/config';
 
 import type { IconProps } from './types';
 
+/**
+ * Renders an icon component at a standard size and colour.
+ * Pass `secondaryIcon` to switch between two icons (for example a chevron
+ * that points up or down): `current` picks which one shows (0 = `icon`,
+ * 1 = `secondaryIcon`) and `animation` controls how it transitions.
+ *
+ * @example
+ * <Icon icon={SearchIcon} size="small" color="text.secondary" />
+ *
+ * @example
+ * <Icon icon={ChevronUpIcon} secondaryIcon={ChevronDownIcon} current={isOpen ? 0 : 1} animation="spin" />
+ */
 export const Icon = ({
 	icon: Icon,
 	secondaryIcon: SecondaryIcon,
@@ -17,8 +29,8 @@ export const Icon = ({
 	const sizeValue =
 		typeof size === 'number'
 			? size
-			: (AppConfig.measurements.iconSize[size] ??
-				AppConfig.measurements.iconSize.regular);
+			: (config.measurements.iconSize[size] ??
+				config.measurements.iconSize.regular);
 
 	if (!SecondaryIcon) {
 		return (

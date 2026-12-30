@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
 import { Box, Typography, type TypographyVariant } from '@mui/material';
 
+/**
+ * Optional bold title followed by secondary-coloured body text.
+ * Give `body` (or children) an array to render a bulleted list instead.
+ *
+ * @example
+ * <Paragraph title="Requirements" body={['Node 26', 'npm 11']} />
+ */
 export const Paragraph = ({
 	title,
 	titleVariant,
