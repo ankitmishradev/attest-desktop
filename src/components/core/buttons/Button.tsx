@@ -1,6 +1,6 @@
 import { AppConfig } from '@/src/config';
 import { type ButtonProps, Button as MuiButton } from '@mui/material';
-import { Spinner } from '../misc';
+import { Spinner } from '../../misc';
 
 export const Button = (props: ButtonProps & { isLoading?: boolean }) => {
 	return (

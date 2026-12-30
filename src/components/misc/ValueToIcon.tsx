@@ -1,6 +1,6 @@
 import { CancelIcon, TickIcon } from '@/src/components/icons';
 
-import { Icon } from '../typography';
+import { Icon } from '../core/typography';
 
 export const ValueToIcon = ({ isTrue }: { isTrue: boolean }) => {
 	return (

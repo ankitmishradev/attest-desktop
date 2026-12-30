@@ -1,6 +1,6 @@
 import { Chip as MuiChip, type ChipProps } from '@mui/material';
 
-import { Icon, type IconProps } from '../typography';
+import { Icon, type IconProps } from '../core/typography';
 
 export const Chip = ({
 	label,
