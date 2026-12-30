@@ -40,15 +40,18 @@ The `docs/` folder holds the V1 design set. Start with the overview.
 
 ## Tech stack
 
-| Area      | Tools                                             |
-| --------- | ------------------------------------------------- |
-| Shell     | Electron                                          |
-| Renderer  | React, Vite                                       |
-| Language  | TypeScript (strict)                               |
-| Contracts | Zod                                               |
-| Logging   | Winston                                           |
-| Quality   | ESLint (type-aware), Prettier, Husky, lint-staged |
-| Packaging | electron-builder                                  |
+| Area      | Tools                                                    |
+| --------- | -------------------------------------------------------- |
+| Shell     | Electron                                                 |
+| Renderer  | React, Vite                                              |
+| Language  | TypeScript (strict)                                      |
+| Contracts | Zod                                                      |
+| Logging   | Winston                                                  |
+| Quality   | ESLint (type-aware), Prettier, Husky, lint-staged, madge |
+| State     | Redux Toolkit                                            |
+| Data      | TanStack Query (calls to the main process)               |
+| UI        | MUI, Emotion                                             |
+| Packaging | electron-builder                                         |
 
 ## Getting started
 
@@ -96,24 +99,32 @@ npm run check
 
 ## Scripts
 
-| Script                                  | What it does                                                  |
-| --------------------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                           | Starts Vite and Electron in development                       |
-| `npm run typecheck`                     | Runs `tsc --noEmit`                                           |
-| `npm run lint`                          | Runs ESLint with zero warnings allowed                        |
-| `npm run lint:fix`                      | Runs ESLint and applies safe fixes                            |
-| `npm run format`                        | Formats the whole project with Prettier                       |
-| `npm run format:check`                  | Fails if any file is not formatted                            |
-| `npm run check`                         | Typecheck, lint and format check. This is what CI runs        |
-| `npm run build`                         | Cleans, runs `check`, then builds the app into `dist/`        |
-| `npm run package`                       | Builds, then packages installers for the current platform     |
-| `npm run package:win`, `:mac`, `:linux` | Builds, then packages for a specific platform into `release/` |
+| Script                                  | What it does                                                        |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| `npm run dev`                           | Starts Vite and Electron in development                             |
+| `npm run typecheck`                     | Runs `tsc --noEmit`                                                 |
+| `npm run lint`                          | Runs ESLint with zero warnings allowed                              |
+| `npm run lint:fix`                      | Runs ESLint and applies safe fixes                                  |
+| `npm run format`                        | Formats the whole project with Prettier                             |
+| `npm run format:check`                  | Fails if any file is not formatted                                  |
+| `npm run check`                         | Typecheck, lint, cycle check and format check. This is what CI runs |
+| `npm run check:cycles`                  | Fails on runtime circular imports (madge)                           |
+| `npm run build`                         | Cleans, runs `check`, then builds the app into `dist/`              |
+| `npm run package`                       | Builds, then packages installers for the current platform           |
+| `npm run package:win`, `:mac`, `:linux` | Builds, then packages for a specific platform into `release/`       |
 
 ## Project structure
 
 ```text
 root/
 ├── src/               Renderer (React). No access to Electron or Node.
+│   ├── components/    core (buttons, inputs, list, misc, typography), icons, providers
+│   ├── hooks/         One folder per area: desktop, form, misc, store
+│   ├── services/      Plain TypeScript, no React. desktop/ is the typed client for window.api
+│   ├── store/         Redux Toolkit: slices, thunks, listeners and the useSlice hook
+│   ├── layout/        App shell, panes and the MUI registry
+│   ├── theme/         MUI palette, variables and theme
+│   └── config/        App, label, measurement and environment config
 ├── electron/          Main process
 │   ├── bridge/        Preload bridge: exposes the typed API as window.api
 │   ├── config/        App configuration (window, paths, IPC limits, URL allowlist)
@@ -142,6 +153,47 @@ ESLint enforces these boundaries:
 - `src/` must not import `electron` or anything from `electron/`.
 - `electron/` must not import from `src/`.
 - `shared/` must not import `electron`, `react`, `src/` or `electron/`.
+
+### Imports and barrels (`src/`)
+
+A barrel is an `index.ts` that re-exports a folder's public API.
+
+**Dependency direction.** Imports only point down this list; never back up.
+
+`pages` → `layout` → `components/providers` → `components/core` → `components/icons`; and `components` → `hooks` → `services` / `store` → `config` / `shared`.
+
+Rules enforced by ESLint:
+
+- `services/` is plain TypeScript: no React, hooks, components, layout, pages or store.
+- `store/` must not import hooks, components, layout or pages.
+- `hooks/` must not import layout or pages. Type-only imports from components are fine.
+
+**Where an `index.ts` goes**
+
+| Folder                                                                                                                 | Barrel? |
+| ---------------------------------------------------------------------------------------------------------------------- | ------- |
+| A module other areas import: `components/core`, `hooks/form`, `services/desktop`, `store`, `config`, `theme`, `layout` | Yes     |
+| A group inside `components/core` that its siblings import (`buttons`, `inputs`)                                        | Yes     |
+| Container folders: `components/`, `hooks/`, `services/`, `pages/`                                                      | No      |
+| Internals of a module, e.g. `store/helpers`, `store/registries`, `store/slices`                                        | No      |
+
+An `index.ts` contains only `export ... from` lines (ESLint rejects any other code). Put real code in a named file such as `appConfig.ts`.
+
+**How to import**
+
+| From → to                         | Use                                         | Example                                |
+| --------------------------------- | ------------------------------------------- | -------------------------------------- |
+| Same folder                       | `./file`                                    | `./types`                              |
+| Sibling folder in the same module | `../folder` (its barrel)                    | `../typography`                        |
+| Another area or module            | Alias, one level inside the area            | `@/src/components/core`, `@/src/store` |
+| Inside `store/`                   | Relative file paths (it has no sub-barrels) | `../registries/featureRegistry`        |
+
+Never import your own barrel, a bare container (`@/src/components`), a path deeper than `@/src/<area>/<module>`, or a sibling's files (`../inputs/TextField`).
+
+**Cycles and depth**
+
+- Runtime import cycles are forbidden; `npm run check:cycles` (madge) fails on them. Type-only imports are ignored, because they disappear at build time.
+- Keep folders at most three levels below `src/`.
 
 ## Architecture
 
@@ -185,9 +237,26 @@ Log files (`error.log`, `global.log`) are written to Electron's per-user logs fo
 1. **Contract**: add `shared/contracts/<feature>/` with the schema and a `defineFeature(...)` contract. Register it in `shared/contracts/registry.ts`. Channel collisions are checked automatically.
 2. **Service**: add `electron/services/<feature>/`, one file per method, plus an `index.ts` exporting `<feature>Service`.
 3. **Handler**: add `electron/ipc/handlers/<feature>.ts` that calls `ipcRegistry.registerAll(contract, { method: service.method })`, and call it from `registerIpcHandlers`.
-4. **Renderer**: call `window.api.<feature>.<method>()` and handle both `ok` branches.
+4. **Renderer**: call `desktop.<feature>.<method>()` from `@/src/services/desktop`, or use `useDesktopQuery`, `useDesktopMutation` and `useDesktopEvent` from `@/src/hooks/desktop` in components. Both are typed from the contract automatically.
 
 Throw `ValidationError` for bad input from a service. Do not import IPC types into a service.
+
+### Calling the main process from the renderer
+
+| Need                                | Use                                                          |
+| ----------------------------------- | ------------------------------------------------------------ |
+| Fetch data for a component          | `useDesktopQuery('app', 'getInfo')`                          |
+| Run an action (save, open, write)   | `useDesktopMutation('shell', 'openExternal')`                |
+| Listen to a main-process event      | `useDesktopEvent('window', 'stateChanged', listener)`        |
+| Call from a thunk or plain function | `await desktop.system.getPlatform()` (throws `DesktopError`) |
+| Handle failure without `try/catch`  | `await attempt(() => desktop.system.getPlatform())`          |
+| Feature name known only at runtime  | `callDesktop(feature, method, ...args)`                      |
+
+Responses and event payloads are validated against the contract. A missing `window.api` throws a clear error at call time.
+
+### Renderer state
+
+Redux Toolkit holds UI and app state. Each slice lives in `src/store/slices/<name>/` and is registered in `store/registries`. Components read it through `useSlice('layout', selector)`, which returns `{ state, actions, thunks }`. Use `usePane` for pane open and size. Data fetched from the main process belongs in TanStack Query, not in the store.
 
 ## Coding style
 
@@ -309,7 +378,7 @@ Hooks are installed by `npm install` through Husky, and run from the repository 
 | `pre-commit` | `lint-staged`: ESLint and Prettier on staged files only |
 | `pre-push`   | `npm run typecheck`                                     |
 
-Rules for `lint-staged` live in `lint-staged.config.mjs`. Hooks can be skipped locally with `--no-verify`, so CI is the real gate.
+Rules for `lint-staged` live in `.lintstagedrc`. Hooks can be skipped locally with `--no-verify`, so CI is the real gate.
 
 CI (`.github/workflows/ci-desktop.yml`) runs `npm run check`, a build, and an audit of production dependencies.
 

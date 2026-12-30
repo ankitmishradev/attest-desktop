@@ -7,7 +7,7 @@
 | ------- | ----------------------------------------------------------------------- |
 | Roadmap | Phase 0: Renderer stack (MUI and theme, React Router, folder structure) |
 | Branch  | `feature/react-core-setup`                                              |
-| Status  | In progress: scaffold added, wiring pending                             |
+| Status  | In progress: structure, store and desktop client done; wiring pending   |
 | Started | 2026-12-29                                                              |
 
 ## Goal
@@ -35,16 +35,21 @@ Give the renderer a real application skeleton (theme, routing, providers, error 
 - [x] Add MUI, Emotion and React Router dependencies
 - [x] Add theme source (palette, variables, helpers, light and dark)
 - [x] Add core components, icons, `useForm`, `useClipboard` and config modules (scaffold)
-- [ ] Clean up the scaffold: Prettier line endings, 4 type errors, `validators.ts` lint, `src/routes` imports
+- [x] Reorganise `src/` into `components`, `hooks/<area>`, `services/desktop`, `store`, `layout`, `theme`, `config`
+- [x] Build the VS Code-style `AppShell` (resizable left, right and bottom panes)
+- [x] Redux Toolkit store: slice and feature registries, `useSlice`, layout slice with persistence listener
+- [x] Typed desktop client (`services/desktop`) and TanStack Query hooks (`hooks/desktop`)
+- [x] Import and barrel rules in ESLint, `check:cycles` (madge) and README section
+- [x] lint-staged runs ESLint and Prettier on staged files (`.lintstagedrc.json`)
+- [ ] Clean up the scaffold: Prettier line endings, `validators.ts` lint, `src/routes` imports
+- [ ] Wire `AppShell` to `usePane` (hide closed panes, save size on pointer release) and call `loadLayout` at startup
+- [ ] Add a typed `settings` IPC contract, main handler and preload exposure; replace the stub `SettingsService`
 - [ ] Wire the theme with `ThemeProvider` and a light/dark switch
 - [ ] Add a hash router with a placeholder home and not-found route
-- [ ] Create `src/app/` with `App.tsx`, `providers.tsx`, `router.tsx` and `error-boundary.tsx`
-- [ ] Create `src/features/` and `src/utils/` (`components`, `hooks`, `theme` exist)
-- [ ] Build the app shell layout (header, content area)
-- [ ] Show app and platform info through `window.api` to prove the IPC path from the UI
+- [ ] Add an error boundary
+- [ ] Show app and platform info through `desktop.app.getInfo()` to prove the IPC path from the UI
 - [ ] Confirm the CSP allows MUI styles without `unsafe-inline`
 - [ ] Add `.env.example` and gitignore `.env`
-- [ ] Update the README structure section
 
 ## Design notes
 
@@ -61,13 +66,11 @@ Give the renderer a real application skeleton (theme, routing, providers, error 
   - Options: Emotion with a CSP nonce, static CSS extraction, allow `unsafe-inline` for styles
   - Recommendation: nonce through the protocol handler, because `unsafe-inline` was removed on purpose
   - Answer: _pending_
-- [ ] **Q3:** Which client state library?
+- [x] **Q3:** Which client state library?
   - Options: Redux Toolkit, Zustand, React context only for now
-  - Recommendation: context only until a feature needs shared state; the blueprint names Redux Toolkit as the standard
-  - Answer: _pending_
-- [ ] **Q4:** Keep the target folder names from the blueprint (`app`, `features`, `components`, `hooks`, `theme`, `utils`)?
-  - Recommendation: yes, add `stores/` and `types/` only when needed
-  - Answer: _pending_
+  - Answer: Redux Toolkit (the blueprint standard), with TanStack Query for calls to the main process
+- [x] **Q4:** Keep the target folder names from the blueprint?
+  - Answer: no. The renderer is `src/` with `components`, `hooks/<area>`, `services/desktop`, `store`, `layout`, `theme`, `config`. The app is desktop only, so there is no client/server split.
 
 ## Decisions
 
