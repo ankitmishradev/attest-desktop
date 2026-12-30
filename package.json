@@ -50,6 +50,11 @@
     "vite-plugin-electron-renderer": "^1.0.0"
   },
   "main": "dist/electron/main.js",
+  "overrides": {
+    "madge": {
+      "typescript": "$typescript"
+    }
+  },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
