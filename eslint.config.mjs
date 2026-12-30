@@ -8,6 +8,66 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 const layerBoundary = (restrictions) => ['error', restrictions];
 
+const noElectron = {
+	paths: [
+		{
+			name: 'electron',
+			message:
+				'The client must not use Electron directly. Go through window.api.'
+		}
+	],
+	patterns: [
+		{
+			group: ['@/electron', '@/electron/*', '**/electron/**'],
+			message:
+				'The client must not import from electron/. Use @/shared contracts.'
+		}
+	]
+};
+
+const deepRelativeImport = {
+	group: ['../../*'],
+	message:
+		'Import across folders with the @/src alias; use relative paths only within the same folder or its parent.'
+};
+
+const deepAliasImport = {
+	group: ['@/src/*/*/*'],
+	message:
+		'Import the module barrel (@/src/<area>/<module>), not files or folders inside it.'
+};
+
+/** Sibling folders are imported through their barrel: `../inputs`, never `../inputs/TextField`. */
+const siblingInternals = {
+	group: ['../*/*'],
+	message:
+		'Import a sibling folder through its index (../folder), not its files.'
+};
+
+/** Container folders have no barrel; import one level inside them. */
+const containerPaths = ['components', 'hooks', 'services', 'pages'].map(
+	(name) => ({
+		name: `@/src/${name}`,
+		message: `src/${name}/ has no index. Import @/src/${name}/<module>.`
+	})
+);
+
+/** Layers a `src` folder must not depend on, so dependencies only point one way. */
+const clientLayer = (blocked, extraPaths = []) =>
+	layerBoundary({
+		paths: [...noElectron.paths, ...containerPaths, ...extraPaths],
+		patterns: [
+			...noElectron.patterns,
+			deepRelativeImport,
+			siblingInternals,
+			deepAliasImport,
+			...blocked.map((layer) => ({
+				group: [`@/src/${layer}`, `@/src/${layer}/*`],
+				message: `This folder must not import from src/${layer}/.`
+			}))
+		]
+	});
+
 export default defineConfig([
 	globalIgnores(['dist/**', 'dist-ssr/**', 'release/**', 'output/**']),
 
@@ -76,22 +136,75 @@ export default defineConfig([
 				{ allowConstantExport: true }
 			],
 			'no-console': 'error',
-			'no-restricted-imports': layerBoundary({
-				paths: [
+			'no-restricted-imports': clientLayer([])
+		}
+	},
+
+	// services/ is plain TypeScript: no React, no hooks, no UI, no store.
+	{
+		files: ['src/services/**/*.ts'],
+		rules: {
+			'no-restricted-imports': clientLayer(
+				['hooks', 'components', 'layout', 'pages', 'store'],
+				[
 					{
-						name: 'electron',
-						message:
-							'The client must not use Electron directly. Go through window.api.'
-					}
-				],
-				patterns: [
+						name: 'react',
+						message: 'services/ must stay free of React.'
+					},
 					{
-						group: ['@/electron', '@/electron/*', '**/electron/**'],
-						message:
-							'The client must not import from electron/. Use @/shared contracts.'
+						name: '@tanstack/react-query',
+						message: 'services/ must stay free of React.'
 					}
 				]
+			)
+		}
+	},
+
+	// store/ owns state only. Its own folder structure may use deep relative paths.
+	{
+		files: ['src/store/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': layerBoundary({
+				paths: [...noElectron.paths, ...containerPaths],
+				patterns: [
+					...noElectron.patterns,
+					deepAliasImport,
+					...['hooks', 'components', 'layout', 'pages'].map(
+						(layer) => ({
+							group: [`@/src/${layer}`, `@/src/${layer}/*`],
+							message: `store/ must not import from src/${layer}/.`
+						})
+					)
+				]
 			})
+		}
+	},
+
+	// hooks/ may use services and the store, but never layout or pages.
+	{
+		files: ['src/hooks/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': clientLayer(['layout', 'pages'])
+		}
+	},
+
+	// An index.ts only re-exports; real code lives in named files.
+	{
+		files: ['src/**/index.ts'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector:
+						'Program > :not(ExportAllDeclaration, ExportNamedDeclaration)',
+					message: 'index.ts may only contain export statements.'
+				},
+				{
+					selector: 'ExportNamedDeclaration[declaration]',
+					message:
+						'index.ts must re-export from other files, not declare code.'
+				}
+			]
 		}
 	},
 
