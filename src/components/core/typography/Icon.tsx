@@ -124,15 +124,10 @@ export const Icon = ({
 		return 'scale(1)';
 	};
 
-	const usesFade =
-		animation === 'fade' ||
-		animation === 'bubble' ||
-		animation === 'bubbleFade' ||
-		animation === 'spinBubble' ||
-		animation === 'slideLeft' ||
-		animation === 'slideRight' ||
-		animation === 'slideUp' ||
-		animation === 'slideDown';
+	const transition =
+		animation === 'none'
+			? 'none'
+			: 'transform 320ms ease, opacity 260ms ease';
 
 	return (
 		<Box
@@ -161,10 +156,10 @@ export const Icon = ({
 					width: '100%',
 					height: '100%',
 					color: 'inherit',
-					opacity: isPrimaryVisible ? 1 : usesFade ? 0 : 1,
+					opacity: isPrimaryVisible ? 1 : 0,
 					transform: getPrimaryTransform(),
 					transformOrigin: 'center',
-					transition: 'transform 320ms ease, opacity 260ms ease',
+					transition,
 					backfaceVisibility: 'hidden'
 				}}
 			/>
@@ -178,10 +173,10 @@ export const Icon = ({
 					width: '100%',
 					height: '100%',
 					color: 'inherit',
-					opacity: isPrimaryVisible ? (usesFade ? 0 : 1) : 1,
+					opacity: isPrimaryVisible ? 0 : 1,
 					transform: getSecondaryTransform(),
 					transformOrigin: 'center',
-					transition: 'transform 320ms ease, opacity 260ms ease',
+					transition,
 					backfaceVisibility: 'hidden'
 				}}
 			/>
