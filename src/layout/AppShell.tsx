@@ -1,13 +1,13 @@
 import { Box } from '@mui/material';
 
-import { ResizeHandle } from '@/src/components/misc';
-import { AppConfig } from '@/src/config';
-import { useResizablePane } from '@/src/hooks';
+import { config } from '@/src/config';
+import { ResizeHandle } from '@/src/components/core';
+import { useResizablePane } from '@/src/hooks/ui';
 
 import { Pane } from './Pane';
 import type { AppShellProps } from './types';
 
-const { pane } = AppConfig.measurements;
+const { pane } = config.measurements;
 
 /** Page layout with resizable left and right panes around a main area with a resizable bottom pane. */
 export const AppShell = ({ left, right, bottom, children }: AppShellProps) => {

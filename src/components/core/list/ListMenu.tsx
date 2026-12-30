@@ -10,6 +10,17 @@ import {
 import { Icon } from '../typography';
 import type { ListMenuProps } from './types';
 
+/**
+ * Vertical list of icon + label entries where one entry is highlighted.
+ * Entries are identified by their label, so labels must be unique.
+ *
+ * @example
+ * <ListMenu
+ *   menu={[{ label: 'Projects', icon: FolderIcon }]}
+ *   active={section}
+ *   onSelect={setSection}
+ * />
+ */
 export const ListMenu = ({ menu, active, onSelect }: ListMenuProps) => {
 	const theme = useTheme();
 

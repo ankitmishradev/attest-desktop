@@ -1,4 +1,3 @@
-export * from './SplitView';
 export * from './Placeholder';
 export * from './types';
 export * from './Skeleton';

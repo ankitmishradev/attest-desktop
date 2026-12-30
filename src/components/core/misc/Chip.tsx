@@ -1,7 +1,14 @@
 import { Chip as MuiChip, type ChipProps } from '@mui/material';
 
-import { Icon, type IconProps } from '../core/typography';
+import { Icon, type IconProps } from '../typography';
 
+/**
+ * Small rounded tag for a status or category, with an optional leading icon
+ * sized to match the chip.
+ *
+ * @example
+ * <Chip label="Passed" icon={TickIcon} color="success" size="small" />
+ */
 export const Chip = ({
 	label,
 	icon,

@@ -6,15 +6,33 @@ import {
 	InputLabel,
 	OutlinedInput,
 	Stack,
+	type SxProps,
+	type Theme,
 	Typography,
 	useTheme
 } from '@mui/material';
 
-import { AppConfig } from '@/src/config';
+import { config } from '@/src/config';
 
 import { Icon } from '../typography';
 import type { TextFieldProps } from './types';
 
+/**
+ * Single-line text input with an optional label (and label icon), a hint on
+ * the right of the label, an end icon and helper text underneath.
+ * With `editable={false}` it shows the value as plain text, or the configured
+ * "empty value" label when there is none.
+ *
+ * @example
+ * <TextField
+ *   label="Email"
+ *   hint="Required"
+ *   value={email}
+ *   onChange={(e) => setEmail(e.target.value)}
+ *   error={Boolean(emailError)}
+ *   helperText={emailError}
+ * />
+ */
 export const TextField = ({
 	label,
 	labelIcon,
@@ -25,6 +43,7 @@ export const TextField = ({
 	helperText,
 	fullWidth,
 	variant = 'outlined',
+	sx,
 	...props
 }: TextFieldProps) => {
 	const theme = useTheme();
@@ -46,6 +65,11 @@ export const TextField = ({
 				}
 			}
 		: undefined;
+
+	const textValue =
+		typeof props.value === 'string' || typeof props.value === 'number'
+			? String(props.value)
+			: '';
 
 	const isFilledVariant = variant === 'filled';
 
@@ -82,16 +106,16 @@ export const TextField = ({
 			{(label || hint) && (
 				<Stack
 					direction="row"
-					spacing={AppConfig.measurements.gap.xs}
+					spacing={config.measurements.gap.xs}
 					sx={{
 						justifyContent: 'space-between',
 						alignItems: 'center',
-						mb: AppConfig.measurements.gap.xs
+						mb: config.measurements.gap.xs
 					}}
 				>
 					<Stack
 						direction="row"
-						spacing={AppConfig.measurements.gap.xs}
+						spacing={config.measurements.gap.xs}
 						sx={{ alignItems: 'center' }}
 					>
 						{labelIcon && (
@@ -139,8 +163,14 @@ export const TextField = ({
 			{editable ? (
 				<OutlinedInput
 					size="small"
-					sx={inputSx}
 					{...props}
+					sx={[
+						inputSx,
+						...((Array.isArray(sx) ? sx : [sx]) as Extract<
+							SxProps<Theme>,
+							readonly unknown[]
+						>)
+					]}
 					disabled={isInputDisabled}
 					readOnly={isInputReadOnly}
 					endAdornment={
@@ -157,7 +187,7 @@ export const TextField = ({
 						variant="subtitle2"
 						color={theme.palette.text.primary}
 						sx={
-							(props.value as string).length > 0
+							textValue.length > 0
 								? undefined
 								: {
 										fontStyle: 'italic',
@@ -166,9 +196,7 @@ export const TextField = ({
 									}
 						}
 					>
-						{(props.value as string).length > 0
-							? (props.value as string)
-							: AppConfig.labels.misc.emptyFormFieldValue}
+						{textValue.length > 0 ? textValue : ''}
 					</Typography>
 				</Box>
 			)}

@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Button, Tooltip } from '@mui/material';
 
+/**
+ * Boxed monospace text for snippets such as paths, IDs or log lines.
+ * Surrounding whitespace is trimmed. With `enableCopy` a small button copies
+ * the text to the clipboard and briefly shows "Copied".
+ *
+ * @example
+ * <BlockText text={filePath} enableCopy dense />
+ */
 export const BlockText = ({
 	text,
 	dense,

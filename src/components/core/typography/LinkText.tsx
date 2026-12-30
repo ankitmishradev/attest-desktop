@@ -3,9 +3,24 @@ import { Link as MuiLink, Typography } from '@mui/material';
 
 import type { LinkTextProps, LinkType } from './types';
 
+/**
+ * Text link. Pass `to` for navigation inside the app (router link) or `href`
+ * for an external address. Exactly one of the two must be given.
+ *
+ * @example
+ * <LinkText to="/settings">Settings</LinkText>
+ * <LinkText href="https://example.com">Docs</LinkText>
+ */
 export const LinkText = <T extends LinkType>(props: LinkTextProps<T>) => {
 	if ('to' in props) {
-		const { to, ...rest } = props;
+		// Styling props belong to the wrapper, not the router link's <a> element.
+		const {
+			to,
+			variant: _variant,
+			align: _align,
+			sx: _sx,
+			...rest
+		} = props;
 
 		return (
 			<Typography
