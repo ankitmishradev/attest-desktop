@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 import type { SkeletonProps as MuiSkeletonProps } from '@mui/material';
 
 export interface SplitViewProps {
@@ -22,3 +22,11 @@ export interface SkeletonProps extends MuiSkeletonProps {
 	sync?: boolean;
 	syncDuration?: number;
 }
+
+export type ResizeHandleProps = {
+	orientation: 'vertical' | 'horizontal';
+	onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
+	onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
+	onPointerUp: (event: PointerEvent<HTMLDivElement>) => void;
+	onPointerCancel: (event: PointerEvent<HTMLDivElement>) => void;
+};
